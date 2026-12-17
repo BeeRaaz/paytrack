@@ -1,7 +1,8 @@
-import { RiBankCardLine } from "@remixicon/react";
+import { Suspense } from "react";
 
-import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
+import { PaymentsSkeleton } from "@/components/payments/payments-skeleton";
+import { PaymentsView } from "@/components/payments/payments-view";
 
 export default function PaymentsPage() {
   return (
@@ -10,11 +11,10 @@ export default function PaymentsPage() {
         title="Payments"
         description="Paid, pending, failed, and refunded charges."
       />
-      <EmptyState
-        icon={<RiBankCardLine />}
-        title="No payment list yet"
-        description="Payment rows will show amount, status, and date."
-      />
+      {/* useUrlFilters reads the query string, so it needs a Suspense boundary. */}
+      <Suspense fallback={<PaymentsSkeleton />}>
+        <PaymentsView />
+      </Suspense>
     </div>
   );
 }
