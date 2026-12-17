@@ -53,11 +53,17 @@ export function DataTable<T>({
             onKeyDown={
               onRowClick
                 ? (event) => {
-                    if (event.key === "Enter") onRowClick(row);
+                    // Ignore Enter pressed on a link or button inside the row.
+                    if (event.key === "Enter" && event.target === event.currentTarget) {
+                      onRowClick(row);
+                    }
                   }
                 : undefined
             }
-            className={cn(onRowClick && "cursor-pointer")}
+            className={cn(
+              onRowClick &&
+                "cursor-pointer focus-visible:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+            )}
           >
             {columns.map((column) => (
               <TableCell

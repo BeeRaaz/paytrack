@@ -29,7 +29,7 @@ export function FilterSelect({
       value={value || ALL}
       onValueChange={(next) => onChange(next === ALL ? "" : next)}
     >
-      <SelectTrigger aria-label={`Filter by ${label}`}>
+      <SelectTrigger aria-label={`Filter by ${label}`} className="w-full sm:w-auto">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

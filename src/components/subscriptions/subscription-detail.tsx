@@ -74,15 +74,25 @@ export function SubscriptionDetail({ id }: { id: string }) {
 
   const columns: Column<Payment>[] = [
     { key: "date", header: "Date", cell: (row) => formatDate(row.date) },
-    { key: "amount", header: "Amount", cell: (row) => formatMoney(row.amount) },
+    {
+      key: "amount",
+      header: "Amount",
+      align: "right",
+      cell: (row) => formatMoney(row.amount),
+    },
     { key: "status", header: "Status", cell: (row) => <StatusBadge status={row.status} /> },
     {
       key: "actions",
-      header: "",
+      header: <span className="sr-only">Actions</span>,
       align: "right",
       cell: (row) =>
         row.status === "failed" ? (
-          <Button size="sm" variant="outline" onClick={() => retryPayment(row.id)}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => retryPayment(row.id)}
+            aria-label={`Retry payment of ${formatMoney(row.amount)} from ${formatDate(row.date)}`}
+          >
             Retry payment
           </Button>
         ) : null,
@@ -111,7 +121,7 @@ export function SubscriptionDetail({ id }: { id: string }) {
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
           <CardHeader>
-            <CardTitle>Customer</CardTitle>
+            <CardTitle role="heading" aria-level={2}>Customer</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-1">
             {customer ? (
@@ -127,7 +137,7 @@ export function SubscriptionDetail({ id }: { id: string }) {
 
         <Card>
           <CardHeader>
-            <CardTitle>Plan</CardTitle>
+            <CardTitle role="heading" aria-level={2}>Plan</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-2">
             {plan ? (
@@ -153,7 +163,7 @@ export function SubscriptionDetail({ id }: { id: string }) {
 
         <Card>
           <CardHeader>
-            <CardTitle>Billing</CardTitle>
+            <CardTitle role="heading" aria-level={2}>Billing</CardTitle>
           </CardHeader>
           <CardContent>
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">

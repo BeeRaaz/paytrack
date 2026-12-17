@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import { DataTable, type Column } from "@/components/data-table";
+import { EmptyState } from "@/components/empty-state";
 import { StatusBadge, type Status } from "@/components/status-badge";
 import { StatCard } from "@/components/stat-card";
 import { Button } from "@/components/ui/button";
@@ -116,11 +117,11 @@ export function DashboardOverview() {
 
       <Card size="sm">
         <CardHeader>
-          <CardTitle>Revenue by month</CardTitle>
+          <CardTitle role="heading" aria-level={2}>Revenue by month</CardTitle>
         </CardHeader>
         <CardContent>
           <ChartContainer config={chartConfig} className="h-64 w-full">
-            <BarChart data={revenueByMonth}>
+            <BarChart data={revenueByMonth} accessibilityLayer>
               <CartesianGrid vertical={false} />
               <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} />
               <YAxis
@@ -161,13 +162,17 @@ export function DashboardOverview() {
 
       <Card size="sm">
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Recent payments</CardTitle>
+          <CardTitle role="heading" aria-level={2}>Recent payments</CardTitle>
           <Button variant="outline" size="sm" asChild>
             <Link href="/payments">View all payments</Link>
           </Button>
         </CardHeader>
         <CardContent>
-          <DataTable columns={recentColumns} rows={recentRows} getRowId={(row) => row.id} />
+          {recentRows.length === 0 ? (
+            <EmptyState title="No payments yet" description="Payments will appear here once billed." />
+          ) : (
+            <DataTable columns={recentColumns} rows={recentRows} getRowId={(row) => row.id} />
+          )}
         </CardContent>
       </Card>
     </div>
@@ -184,7 +189,7 @@ function StatusList({
   return (
     <Card size="sm">
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
+        <CardTitle role="heading" aria-level={2}>{title}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {rows.map((row) => (

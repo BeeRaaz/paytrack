@@ -49,7 +49,7 @@ export function CustomersView() {
           <Link href={`/customers/${row.id}`} className="font-medium hover:underline">
             {row.name}
           </Link>
-          <span className="text-muted-foreground">{row.email}</span>
+          <span className="text-xs text-muted-foreground">{row.email}</span>
         </div>
       ),
     },
