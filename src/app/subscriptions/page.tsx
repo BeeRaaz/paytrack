@@ -1,7 +1,8 @@
-import { RiRepeatLine } from "@remixicon/react";
+import { Suspense } from "react";
 
-import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
+import { SubscriptionsSkeleton } from "@/components/subscriptions/subscriptions-skeleton";
+import { SubscriptionsView } from "@/components/subscriptions/subscriptions-view";
 
 export default function SubscriptionsPage() {
   return (
@@ -10,11 +11,10 @@ export default function SubscriptionsPage() {
         title="Subscriptions"
         description="Active, trialing, past due, and canceled subscriptions."
       />
-      <EmptyState
-        icon={<RiRepeatLine />}
-        title="No subscription list yet"
-        description="Subscription rows will show customer, plan, status, and the next billing date."
-      />
+      {/* useUrlFilters reads the query string, so it needs a Suspense boundary. */}
+      <Suspense fallback={<SubscriptionsSkeleton />}>
+        <SubscriptionsView />
+      </Suspense>
     </div>
   );
 }
