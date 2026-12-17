@@ -1,7 +1,7 @@
 import type { Customer, Payment, Plan, Subscription } from "@/lib/types";
 
 /** Billing snapshot date. Every payment falls in the 12 months ending on this day. */
-const AS_OF = "2026-12-16";
+export const AS_OF = "2026-12-16";
 const WINDOW_START = "2025-12-16";
 
 export const plans: Plan[] = [

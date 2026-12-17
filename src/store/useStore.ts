@@ -50,14 +50,34 @@ export const useStore = create<Store>((set) => ({
     })),
 
   // Failed charges only. Pending, paid, and refunded payments stay as they are.
+  // If it was the subscription's last failed payment, a past_due subscription becomes active.
   retryPayment: (paymentId) =>
-    set((state) => ({
-      payments: state.payments.map((payment) =>
-        payment.id === paymentId && payment.status === "failed"
-          ? { ...payment, status: "paid" }
+    set((state) => {
+      const target = state.payments.find((payment) => payment.id === paymentId);
+      if (!target || target.status !== "failed") return state;
+
+      const payments = state.payments.map((payment) =>
+        payment.id === paymentId
+          ? { ...payment, status: "paid" as const }
           : payment,
-      ),
-    })),
+      );
+      const stillFailing = payments.some(
+        (payment) =>
+          payment.subscriptionId === target.subscriptionId &&
+          payment.status === "failed",
+      );
+      if (stillFailing) return { payments };
+
+      return {
+        payments,
+        subscriptions: state.subscriptions.map((subscription) =>
+          subscription.id === target.subscriptionId &&
+          subscription.status === "past_due"
+            ? { ...subscription, status: "active" as const }
+            : subscription,
+        ),
+      };
+    }),
 
   createPlan: (plan) =>
     set((state) => {
