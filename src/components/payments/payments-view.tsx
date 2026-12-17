@@ -99,7 +99,12 @@ export function PaymentsView() {
       align: "right",
       cell: (row) =>
         row.status === "failed" ? (
-          <Button variant="outline" size="sm" onClick={() => retryPayment(row.id)}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => retryPayment(row.id)}
+            aria-label={`Retry payment of ${formatMoney(row.amount)} from ${formatDate(row.date)}`}
+          >
             Retry payment
           </Button>
         ) : null,

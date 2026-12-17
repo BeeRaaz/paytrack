@@ -121,7 +121,12 @@ export function CustomerDetail({ id }: { id: string }) {
       align: "right",
       cell: (row) =>
         row.status === "failed" ? (
-          <Button size="sm" variant="outline" onClick={() => retryPayment(row.id)}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => retryPayment(row.id)}
+            aria-label={`Retry payment of ${formatMoney(row.amount)} from ${formatDate(row.date)}`}
+          >
             Retry payment
           </Button>
         ) : null,
@@ -135,7 +140,7 @@ export function CustomerDetail({ id }: { id: string }) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Billing profile</CardTitle>
+          <CardTitle role="heading" aria-level={2}>Billing profile</CardTitle>
         </CardHeader>
         <CardContent>
           <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
