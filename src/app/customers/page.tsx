@@ -1,6 +1,7 @@
-import { RiGroupLine } from "@remixicon/react";
+import { Suspense } from "react";
 
-import { EmptyState } from "@/components/empty-state";
+import { CustomersSkeleton } from "@/components/customers/customers-skeleton";
+import { CustomersView } from "@/components/customers/customers-view";
 import { PageHeader } from "@/components/page-header";
 
 export default function CustomersPage() {
@@ -10,11 +11,10 @@ export default function CustomersPage() {
         title="Customers"
         description="People and companies billed through Paytrack."
       />
-      <EmptyState
-        icon={<RiGroupLine />}
-        title="No customer list yet"
-        description="Customer rows will show name, email, and payment method."
-      />
+      {/* useUrlFilters reads the query string, so it needs a Suspense boundary. */}
+      <Suspense fallback={<CustomersSkeleton />}>
+        <CustomersView />
+      </Suspense>
     </div>
   );
 }
