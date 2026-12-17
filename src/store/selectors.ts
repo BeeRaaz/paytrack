@@ -1,4 +1,4 @@
-import type { Payment, Plan, Subscription } from "@/lib/types";
+import type { Customer, Payment, Plan, Subscription } from "@/lib/types";
 
 /** MRR from active subscriptions. Yearly prices are divided by 12. */
 export function getMRR(subscriptions: Subscription[], plans: Plan[]): number {
@@ -62,4 +62,99 @@ export function getPaymentsByCustomer(
   customerId: string,
 ): Payment[] {
   return payments.filter((payment) => payment.customerId === customerId);
+}
+
+export type SubscriptionRow = Subscription & {
+  customer: Customer | undefined;
+  plan: Plan | undefined;
+};
+
+export type PaymentRow = Payment & {
+  customer: Customer | undefined;
+  plan: Plan | undefined;
+};
+
+/** Subscriptions joined with their customer and plan. */
+export function getSubscriptionRows(
+  subscriptions: Subscription[],
+  customers: Customer[],
+  plans: Plan[],
+): SubscriptionRow[] {
+  const customersById = new Map(customers.map((c) => [c.id, c]));
+  const plansById = new Map(plans.map((p) => [p.id, p]));
+  return subscriptions.map((subscription) => ({
+    ...subscription,
+    customer: customersById.get(subscription.customerId),
+    plan: plansById.get(subscription.planId),
+  }));
+}
+
+/** Payments joined with their customer and the plan of their subscription. */
+export function getPaymentRows(
+  payments: Payment[],
+  customers: Customer[],
+  subscriptions: Subscription[],
+  plans: Plan[],
+): PaymentRow[] {
+  const customersById = new Map(customers.map((c) => [c.id, c]));
+  const plansById = new Map(plans.map((p) => [p.id, p]));
+  const subscriptionsById = new Map(subscriptions.map((s) => [s.id, s]));
+  return payments.map((payment) => {
+    const subscription = subscriptionsById.get(payment.subscriptionId);
+    return {
+      ...payment,
+      customer: customersById.get(payment.customerId),
+      plan: subscription ? plansById.get(subscription.planId) : undefined,
+    };
+  });
+}
+
+/** Plan price per month. Yearly prices are divided by 12. */
+export function getMonthlyAmount(plan: Plan): number {
+  return plan.interval === "yearly" ? plan.price / 12 : plan.price;
+}
+
+/** Sum of paid payments only. */
+export function getTotalPaid(payments: Payment[]): number {
+  return payments.reduce(
+    (total, payment) =>
+      payment.status === "paid" ? total + payment.amount : total,
+    0,
+  );
+}
+
+/** Subscribers per plan id. Canceled subscriptions are not counted. */
+export function getSubscriberCounts(
+  subscriptions: Subscription[],
+): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const subscription of subscriptions) {
+    if (subscription.status === "canceled") continue;
+    counts[subscription.planId] = (counts[subscription.planId] ?? 0) + 1;
+  }
+  return counts;
+}
+
+/** Newest first. Returns a copy. */
+export function sortPaymentsByDate<T extends Payment>(payments: T[]): T[] {
+  return [...payments].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/** Failed payments dated within the `days` days up to and including `asOf` (YYYY-MM-DD). */
+export function getFailedPaymentsSince(
+  payments: Payment[],
+  asOf: string,
+  days: number,
+): Payment[] {
+  // UTC math on the date parts, so time zones cannot shift the cutoff.
+  const [year, month, day] = asOf.split("-").map(Number);
+  const cutoff = new Date(Date.UTC(year, month - 1, day - days))
+    .toISOString()
+    .slice(0, 10);
+  return payments.filter(
+    (payment) =>
+      payment.status === "failed" &&
+      payment.date > cutoff &&
+      payment.date <= asOf,
+  );
 }
